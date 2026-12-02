@@ -4,6 +4,7 @@ using Core.Concretes.Entities;
 using Microsoft.AspNetCore.Identity;
 using System;
 using System.Collections.Generic;
+using System.Security.Claims;
 using System.Text;
 
 namespace Business.Services
@@ -17,6 +18,27 @@ namespace Business.Services
         {
             this.userManager = userManager;
             this.signInManager = signInManager;
+        }
+
+        public async Task<ProfileDto?> GetProfileAsync(ClaimsPrincipal user)
+        {
+            if(signInManager.IsSignedIn(user))
+            {
+                var member = await userManager.GetUserAsync(user);
+                if (member != null)
+                {
+                    var roles = await userManager.GetRolesAsync(member);
+                    return new ProfileDto
+                    {
+                        Id = member.Id,
+                        UserName = member.UserName!,
+                        Email = member.Email!,
+                        FullName = $"{member.FirstName} {member.LastName}".Trim(),
+                        Role = roles.FirstOrDefault() ?? string.Empty
+                    };
+                }
+            }
+            return null;
         }
 
         public async Task<SignInResult> LoginAsync(LoginDto dto)

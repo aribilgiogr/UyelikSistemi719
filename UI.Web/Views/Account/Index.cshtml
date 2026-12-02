@@ -1,6 +1,8 @@
-﻿@{
+﻿@using Core.Concretes.DTOs.Auth
+@model ProfileDto
+@{
     ViewData["Title"] = "Profil Sayfası";
 }
 
 <h1>Profil Sayfası</h1>
-<h2>Kullanıcı: @User.Identity!.Name</h2>
+<h2>Kullanıcı: @Model.FullName (@Model.UserName)</h2>
